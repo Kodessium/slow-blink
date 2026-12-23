@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Slow Blink</title>
-<meta name="claude:search" content="Slow Blink is a first-person 3D story game about the whole life of one house cat, seen in cat vision: soft blues and golds, sharp night sight and visible scents. You play four short chapters from kitten to old age, leaping, stalking, climbing and napping in a path-traced house and garden. Needs a keyboard and mouse or a gamepad.">
+<meta name="claude:search" content="Slow Blink is a first-person 3D story game about the whole life of one house cat, seen in cat vision: soft blues and golds, sharp night sight and visible scents. You play four short chapters from kitten to old age, leaping, stalking, climbing and napping in a path-traced house and garden. Plays with a keyboard and mouse, a gamepad, or two thumbs on a phone held sideways.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e0a52e'/%3E%3Cellipse cx='16' cy='16' rx='3.4' ry='12' fill='%230d0a08'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-UkBEF7p-.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-IdLDG11a.css">
+  <script type="module" crossorigin src="./assets/index-C6U2CvhD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BdNVvj8A.css">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
 
 <div id="hud" hidden>
+  <div id="map" aria-hidden="true"><img alt="" draggable="false"><svg class="me" viewBox="-20 -20 40 40"><path class="cone" d="M0 0-11-18A21 21 0 0 1 11-18Z"/><circle r="5.500"/></svg><i class="her"></i><i class="to"></i></div>
   <p id="goal" role="status"></p>
   <p id="hint"></p>
   <p id="prompt"></p>
@@ -23,6 +29,9 @@
   <div id="nerve"><i></i></div>
   <svg id="eye" viewBox="-50 -30 100 60" aria-hidden="true"><path d="M-46 0C-30-27 30-27 46 0C30 27-30 27-46 0Z"/><circle r="22"/><ellipse id="pup" rx="5" ry="19"/></svg>
 </div>
+
+<div id="touch" hidden></div>
+<div id="turn" role="alert"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="80" rx="8"/><path d="M92 10a48 48 0 0 1 18 33M110 43l-10-6M110 43l6-10"/></svg><p>Turn your phone on its side</p><span>A cat sees wide, not tall.</span></div>
 
 <main id="menu">
   <section id="m-load"><h1>Slow Blink</h1><p>The whole life of one cat, from the inside.</p><div class="bar" role="progressbar" aria-label="Loading"><i></i></div><p id="loadmsg">Opening one eye</p></section>
@@ -40,8 +49,9 @@
   <section id="m-chap" hidden><h2>Chapters</h2><ol id="chaps"></ol><nav class="row"><button class="ghost" data-back>Back</button></nav></section>
   <section id="m-set" hidden>
     <h2>Settings</h2>
-    <label for="s-q">Picture</label><select id="s-q"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+    <label for="s-q">Picture</label><select id="s-q"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="phone">Phone</option></select><p id="qnote" class="note" hidden>Takes full effect the next time you open the game.</p>
     <label for="s-view">View</label><select id="s-view"><option value="0">Through the cat's eyes</option><option value="1">Behind the cat</option><option value="2">Further away</option></select>
+    <label for="s-map">Map</label><select id="s-map"><option value="1">Close, turns with you</option><option value="2">Whole house and garden</option><option value="0">Off</option></select>
     <label for="s-sens">Look speed</label><input id="s-sens" type="range" min="0.3" max="2.5" step="0.05">
     <label for="s-fov">Field of view</label><input id="s-fov" type="range" min="60" max="95" step="1">
     <label for="s-bob">Head movement</label><input id="s-bob" type="range" min="0" max="1" step="0.1">
@@ -53,8 +63,9 @@
   </section>
   <section id="m-ctl" hidden>
     <h2>Controls</h2>
-    <dl><dt>W A S D</dt><dd>Walk</dd><dt>R</dt><dd>Keep walking, hands free</dd><dt>Mouse or arrows</dt><dd>Look around</dd><dt>Shift</dt><dd>Run</dd><dt>C</dt><dd>Crouch and stalk, dive when you swim</dd><dt>Space</dt><dd>Leap to where you look, climb bark</dd><dt>Left mouse or X</dt><dd>Swipe a paw, hold to scratch anything</dd><dt>T or mouse wheel</dt><dd>Change the view: your eyes, behind, further away</dd><dt>E</dt><dd>Eat, lean, curl up, purr</dd><dt>F</dt><dd>Use nose and ears</dd><dt>Q</dt><dd>Meow</dd><dt>B</dt><dd>Slow blink</dd><dt>Esc</dt><dd>Pause</dd></dl>
-    <p class="foot">On a laptop touchpad, look with the arrow keys while you walk: Windows pauses the touchpad while a key is held. A gamepad works too.</p>
+    <dl class="tc"><dt>Left thumb</dt><dd>Walk. Push all the way to run</dd><dt>Right thumb</dt><dd>Look around</dd><dt>Big arrow</dt><dd>Leap to where you look, climb bark</dd><dt>Paw</dt><dd>Swipe, hold to scratch anything</dd><dt>Low arrow</dt><dd>Crouch and stalk, dive when you swim</dd><dt>Nose</dt><dd>Smell and listen</dd><dt>Eye</dt><dd>Hold for a slow blink</dd><dt>Map</dt><dd>Touch it to see everything</dd></dl>
+    <dl class="kc"><dt>W A S D</dt><dd>Walk</dd><dt>R</dt><dd>Keep walking, hands free</dd><dt>Mouse or arrows</dt><dd>Look around</dd><dt>Shift</dt><dd>Run</dd><dt>C</dt><dd>Crouch and stalk, dive when you swim</dd><dt>Space</dt><dd>Leap to where you look, climb bark</dd><dt>Left mouse or X</dt><dd>Swipe a paw, hold to scratch anything</dd><dt>T or mouse wheel</dt><dd>Change the view: your eyes, behind, further away</dd><dt>M</dt><dd>Map: close, everything, off</dd><dt>E</dt><dd>Eat, lean, curl up, purr</dd><dt>F</dt><dd>Use nose and ears</dd><dt>Q</dt><dd>Meow</dd><dt>B</dt><dd>Slow blink</dd><dt>Esc</dt><dd>Pause</dd></dl>
+    <p class="foot kc">On a laptop touchpad, look with the arrow keys while you walk: Windows pauses the touchpad while a key is held. A gamepad works too.</p>
     <nav class="row"><button class="ghost" data-back>Back</button></nav>
   </section>
   <section id="m-pause" hidden>
